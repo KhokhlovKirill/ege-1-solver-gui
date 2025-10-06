@@ -1,6 +1,7 @@
 from tkinter import *
 from tkinter import ttk
 
+from components.GraphVisualize import GraphVisualize
 from components.SymmetricTable import SymmetricTable
 from Solver import Solver
 
@@ -9,6 +10,7 @@ alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 table = None
 graph_entries = []
 graph_frames = []
+graph_canvas = None
 
 def set_cnt_points():
     global table
@@ -38,19 +40,28 @@ def set_cnt_points():
         graph_frames.append(elem_frame)
         elem_frame.pack()
 
+    global graph_canvas
+    if graph_canvas is not None:
+        graph_canvas.destroy()
+        graph_canvas = None
+
 def solve():
+    global graph_canvas
+
     graph = [item.get() for item in graph_entries]
     solver = Solver(table.values, graph)
     result = solver.solve()
     result_label['text'] = 'Результат: ' + result
     table.set_names(result)
+    graph_canvas = GraphVisualize(table, result, third_frame)
 
 root = Tk()
 root.title('Решатель задания №1 ЕГЭ по информатике')
-root.geometry('900x500')
+root.geometry('1100x500')
 root.grid_rowconfigure(0, weight=1)
 root.grid_columnconfigure(0, weight=1)
 root.grid_columnconfigure(1, weight=0)
+root.grid_columnconfigure(2, weight=1)
 
 first_frame = ttk.Frame(borderwidth=1, relief='solid', padding=(3, 3), height=70, width=30)
 cnt_points_frame = ttk.Frame(first_frame, relief='solid', height=50, width=100)
@@ -87,5 +98,8 @@ left_label = ttk.Label(second_frame, text='Укажите связи пункт�
 left_label.pack()
 
 second_frame.grid(row=0, column=1, sticky='ne', padx=8, pady=8)
+
+third_frame = ttk.Frame(borderwidth=1, relief='solid', padding=(3, 3), height=70, width=30)
+third_frame.grid(row=0, column=2, sticky='nsew', padx=8, pady=8)
 
 root.mainloop()
